@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wordbook · 英语单词本</title>
-  <meta name="description" content="用英文释义和例句学习英语单词，支持搜索、收藏和学习进度记录。">
+  <meta name="description" content="用英文或中文释义和例句学习英语单词，支持搜索、收藏和学习进度记录。">
   <meta name="author" content="lei">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f7a5c'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle' fill='white' font-family='Georgia,serif'%3EW%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/style.css">
@@ -38,12 +38,20 @@
     <section id="listView" class="view">
       <div class="hero">
         <h1>Build your vocabulary.</h1>
-        <p>用英文理解英文，收藏你喜欢的单词，记录每一天的学习。</p>
+        <p>用英文理解英文，或切到中文释义；收藏你喜欢的单词，记录每一天的学习。</p>
+      </div>
+
+      <div class="mode-bar">
+        <span class="mode-label">释义语言</span>
+        <div class="mode-switch" role="group" aria-label="释义语言">
+          <button class="mode-btn active" data-mode="en" type="button" aria-pressed="true" title="只用英文释义">English</button>
+          <button class="mode-btn" data-mode="zh" type="button" aria-pressed="false" title="用中文释义">中文</button>
+        </div>
       </div>
 
       <div class="search-box">
         <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <input id="searchInput" type="search" placeholder="搜索单词或英文释义…" autocomplete="off" spellcheck="false" aria-label="搜索单词或英文释义">
+        <input id="searchInput" type="search" placeholder="搜索单词、英文释义或中文释义…" autocomplete="off" spellcheck="false" aria-label="搜索单词、英文释义或中文释义">
         <button id="clearSearch" class="clear-btn" type="button" aria-label="清空搜索" hidden>×</button>
       </div>
 
@@ -83,7 +91,13 @@
     </section>
 
     <section id="detailView" class="view" hidden>
-      <button id="backBtn" class="back-btn" type="button">← 返回单词列表</button>
+      <div class="detail-topbar">
+        <button id="backBtn" class="back-btn" type="button">← 返回单词列表</button>
+        <div class="mode-switch" role="group" aria-label="释义语言">
+          <button class="mode-btn active" data-mode="en" type="button" aria-pressed="true" title="只用英文释义">English</button>
+          <button class="mode-btn" data-mode="zh" type="button" aria-pressed="false" title="用中文释义">中文</button>
+        </div>
+      </div>
       <article class="detail-card">
         <header class="detail-header">
           <div class="detail-title-wrap">
@@ -106,7 +120,8 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>创作者：<strong>lei</strong> · 英文释义与例句来自 <a href="https://wordnet.princeton.edu/" target="_blank" rel="noopener">WordNet 3.0</a> · 学习记录保存在本机浏览器。</p>
+      <p>创作者：<strong>lei</strong> · 学习记录保存在本机浏览器。</p>
+      <p>英文释义与例句来自 <a href="https://wordnet.princeton.edu/" target="_blank" rel="noopener">WordNet 3.0</a>；中文释义来自高中词表。</p>
       <p><a href="LICENSE-WordNet.txt" target="_blank">WordNet License</a></p>
     </div>
   </footer>

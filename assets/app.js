@@ -43,7 +43,7 @@
   WORDS.forEach(w => {
     if (w && typeof w.word === 'string') {
       wordMap.set(w.word, w);
-      w._search = (w.word + ' ' + (w.meanings || []).map(m => m.definition).join(' ') + ' ' + (w.zh || '')).toLowerCase();
+      w._search = (w.word + ' ' + (w.meanings || []).map(m => ((m && m.definition) || '') + ' ' + ((m && m.definitionZh) || '') + ' ' + ((m && m.phrase) || '')).join(' ') + ' ' + (w.zh || '')).toLowerCase();
     }
   });
 
@@ -107,12 +107,15 @@
     return zhLines(w)[0] || '';
   }
 
-  function examplesOf(w, limit) {
+  function exampleEntries(w) {
     const out = [];
+    const seen = new Set();
     for (const m of (w.meanings || [])) {
+      const phrase = m && m.phrase ? String(m.phrase).trim() : '';
       for (const ex of (m.examples || [])) {
-        if (ex && !out.includes(ex)) out.push(ex);
-        if (out.length >= limit) return out;
+        if (!ex || seen.has(ex)) continue;
+        seen.add(ex);
+        out.push({ phrase, example: ex });
       }
     }
     return out;
@@ -215,7 +218,8 @@
     const isFav = Boolean(favorite[w.word]);
     const first = (w.meanings && w.meanings[0]) || { pos: '', definition: '' };
     const posLabel = state.mode === 'zh' ? '中文' : (first.pos || '');
-    const preview = state.mode === 'zh' ? (zhPreview(w) || '（暂无中文释义）') : (first.definition || '');
+    const firstZh = (first.definitionZh && String(first.definitionZh).trim()) || '';
+    const preview = state.mode === 'zh' ? (firstZh || zhPreview(w) || '（暂无中文释义）') : (first.definition || '');
     const units = (w.units || []).map(u => '<span class="unit-badge">' + esc(u) + '</span>').join('');
     const learnedLabel = isLearned ? '取消已学' : '标记为已学';
     const favLabel = isFav ? '取消收藏' : '收藏';
@@ -309,24 +313,55 @@
     detailBadges.innerHTML = (w.units || []).map(u => '<span class="unit-badge">' + esc(u) + '</span>').join('');
 
     if (state.mode === 'zh') {
-      const lines = zhLines(w);
-      const exs = examplesOf(w, 3);
-      const zhHtml = lines.length
-        ? '<div class="zh-defs">' + lines.map(line => '<p class="definition">' + esc(line) + '</p>').join('') + '</div>'
-        : '<p class="not-found">这个词暂时没有中文释义。</p>';
-      let html = '<section class="meaning"><span class="pos-label">中文释义</span>' + zhHtml + '</section>';
-      if (exs.length) {
-        html += '<section class="meaning"><span class="pos-label">例句</span><ul class="examples">' + exs.map(ex => '<li>' + esc(ex) + '</li>').join('') + '</ul></section>';
+      const meanings = w.meanings || [];
+      const hasZhDef = meanings.some(m => m && m.definitionZh && String(m.definitionZh).trim());
+      if (hasZhDef) {
+        detailMeanings.innerHTML = meanings.map(m => {
+          const examples = (m.examples || []).filter(Boolean);
+          const phrase = (m && m.phrase) ? String(m.phrase).trim() : '';
+          const exPrefix = phrase ? '<span class="ex-phrase">' + esc(phrase) + '</span> ' : '';
+          const exHtml = examples.length
+            ? '<ul class="examples">' + examples.map(ex => '<li>' + exPrefix + esc(ex) + '</li>').join('') + '</ul>'
+            : '';
+          const headHtml = '<div class="meaning-head">' +
+            '<span class="pos-label">' + esc(m.pos || '') + '</span>' +
+            (phrase ? '<span class="phrase-label">' + esc(phrase) + '</span>' : '') +
+            '</div>';
+          const dz = (m && m.definitionZh) ? String(m.definitionZh).trim() : '';
+          const defText = dz || '（暂无中文释义）';
+          return '<section class="meaning">' +
+            headHtml +
+            '<p class="definition">' + esc(defText) + '</p>' +
+            exHtml +
+            '</section>';
+        }).join('');
+      } else {
+        const lines = zhLines(w);
+        const exs = exampleEntries(w);
+        const zhHtml = lines.length
+          ? '<div class="zh-defs">' + lines.map(line => '<p class="definition">' + esc(line) + '</p>').join('') + '</div>'
+          : '<p class="not-found">这个词暂时没有中文释义。</p>';
+        let html = '<section class="meaning"><span class="pos-label">中文释义</span>' + zhHtml + '</section>';
+        if (exs.length) {
+          html += '<section class="meaning"><span class="pos-label">例句</span><ul class="examples">' +
+            exs.map(e => '<li>' + (e.phrase ? '<span class="ex-phrase">' + esc(e.phrase) + '</span>' : '') + esc(e.example) + '</li>').join('') +
+            '</ul></section>';
+        }
+        detailMeanings.innerHTML = html;
       }
-      detailMeanings.innerHTML = html;
     } else {
       const meanings = (w.meanings || []).map(m => {
         const examples = (m.examples || []).filter(Boolean);
         const exHtml = examples.length
           ? '<ul class="examples">' + examples.map(ex => '<li>' + esc(ex) + '</li>').join('') + '</ul>'
           : '';
-        return '<section class="meaning">' +
+        const phrase = (m && m.phrase) ? String(m.phrase).trim() : '';
+        const headHtml = '<div class="meaning-head">' +
           '<span class="pos-label">' + esc(m.pos || '') + '</span>' +
+          (phrase ? '<span class="phrase-label">' + esc(phrase) + '</span>' : '') +
+          '</div>';
+        return '<section class="meaning">' +
+          headHtml +
           '<p class="definition">' + esc(m.definition || '') + '</p>' +
           exHtml +
           '</section>';

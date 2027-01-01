@@ -500,6 +500,33 @@ button { cursor: pointer; }
   letter-spacing: .08em;
   text-transform: uppercase;
 }
+.meaning-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.meaning-head .pos-label { margin-bottom: 0; }
+.phrase-label {
+  color: var(--accent);
+  font-weight: 600;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.ex-phrase {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 12px;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: .01em;
+}
 .definition { margin: 0; font-size: 17px; line-height: 1.55; }
 .zh-defs { display: flex; flex-direction: column; gap: 8px; }
 .examples {

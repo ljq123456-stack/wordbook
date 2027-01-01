@@ -6,10 +6,14 @@
 
 ## 功能
 
-- 收录约 **3176** 个高中常用英文单词
-- 点击单词查看英文/中文释义、例句、同义词
+- 收录 **5,283** 个英文单词（高中词表 + Oxford 3000 + 学术词；已过滤 slang/informal 等非正式义项）
+- 点击单词查看释义、例句、同义词；**English 模式只显示英文释义，中文模式只显示中文释义**；两种模式都显示英文例句（不翻译）
+- 英文释义/例句以 Oxford Advanced Learner's Dictionary 第 9 版为主，WordNet 3.0 补缺
+- 已过滤 slang / informal / offensive / archaic / old-fashioned 等非正式义项
+- 所有非俚语释义都有中文翻译，中文模式按 meaning 逐条显示
+- 每个有例句的释义最多显示 1 条例句；没有例句的释义不补写例句；例句不翻译
 - 首页和详情页都可以一键切换 **English / 中文** 释义模式
-- 支持按单词或英文释义搜索
+- 支持按单词、英文释义、中文释义或短语搜索
 - 支持「全部 / 未学 / 已学 / 收藏 / 教材」筛选
 - 标记已学、收藏单词，学习进度保存在浏览器本地
 - 教材词汇带有 `U4` / `U5` 标记（来自人教版选必一 U4/U5 的相关词汇）
@@ -43,8 +47,9 @@ python3 -m http.server 8080
 
 ## 数据说明
 
-- 英文释义与例句来自 **WordNet 3.0**（Princeton University），使用条款见 `LICENSE-WordNet.txt`。
-- 中文释义来自原高中词表及教材数据。
+- 英文释义与例句主要来自 **Oxford Advanced Learner's Dictionary 9th Edition**（OALD9，由用户提供），**WordNet 3.0**（Princeton University）用于补缺和同义词；WordNet 使用条款见 `LICENSE-WordNet.txt`。
+- 中文释义来自原高中词表及教材数据；未覆盖的新词用 Argos 翻译英文释义。
+- 例句最多保留 1 条，可为空；**例句不提供中文翻译**。
 - 词库文件：`data/words.js`。
 - 每个词条的结构：
 
@@ -53,12 +58,14 @@ python3 -m http.server 8080
   word: "abandon",
   zh: "n. 放任；狂热\nvt. 遗弃；放弃",
   meanings: [
-    { pos: "verb", definition: "...", examples: ["..."] }
+    { pos: "verb", phrase: "", definition: "...", examples: ["..."] }
   ],
   synonyms: ["..."],
   units: []
 }
 ```
+
+`examples` 最多 1 条，可以为空；`phrase` 用于短语动词或习语。
 
 - 学习记录保存在当前浏览器的 `localStorage`：
   - `wordbook.learned.v1`：已学单词
